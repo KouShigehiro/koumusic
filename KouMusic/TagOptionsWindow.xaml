@@ -1,0 +1,213 @@
+<Window x:Class="KouMusic.TagOptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="标签编辑器选项" Width="790" Height="680" MinWidth="680" MinHeight="540"
+        WindowStartupLocation="CenterOwner" Background="#1E1E1E" ResizeMode="CanResize">
+    <Window.Resources>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#B5B5BA"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="18,11"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7,7,0,0">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Border" Property="Background" Value="#303030"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Border" Property="Background" Value="#493238"/><Setter Property="Foreground" Value="#FA7281"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="OptionGroup" TargetType="Border">
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="OptionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D5D5D8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="标签编辑器选项" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="设置仅影响标签写入、自动匹配与歌词处理，不改变原始音频数据。" Foreground="#8E8E93" FontSize="11" Margin="0,6,0,16"/>
+        </StackPanel>
+        <TabControl Grid.Row="1" Background="#202020" BorderThickness="0">
+            <TabItem Header="常规与标签">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="标签写入" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="艺术家分隔符" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="ArtistSeparatorBox" Width="160" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                                        <TextBlock Text="MP3 ID3v2 版本" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="Id3VersionCombo" Width="180" HorizontalAlignment="Left">
+                                            <ComboBoxItem Content="ID3v2.3（兼容性优先）" Tag="3"/>
+                                            <ComboBoxItem Content="ID3v2.4" Tag="4"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox x:Name="KeepTimestampCheck" Content="保存标签后保留文件原有修改时间" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="封面限制" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="大小上限（KB）" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="PictureSizeBox" Width="150" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="12,0">
+                                        <TextBlock Text="分辨率上限（像素）" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="PictureResolutionBox" Width="150" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="图片格式" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="PictureFormatCombo" Width="150" HorizontalAlignment="Left">
+                                            <ComboBoxItem Content="自动" Tag="AUTO"/>
+                                            <ComboBoxItem Content="JPEG" Tag="JPEG"/>
+                                            <ComboBoxItem Content="PNG" Tag="PNG"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="超出限制的封面会被拒绝，不会为了缩小封面而重新压缩。" Foreground="#77777C" FontSize="10" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="支持的音频扩展名（用分号分隔）" Style="{StaticResource OptionLabel}" Margin="0,0,0,7"/>
+                                <TextBox x:Name="AllowedExtensionsBox" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="56"/>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/></Grid.ColumnDefinitions>
+                                    <CheckBox x:Name="IgnoreMp4Check" Content="忽略 MP4 视频音轨" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="最短时长（秒）" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="MinimumDurationBox"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="标签源与自动匹配">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="网易云标签源" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <TextBlock Text="按歌曲标题、艺术家、专辑和时长综合评分，低置信度结果不会自动写入。" Foreground="#8E8E93" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                <WrapPanel>
+                                    <CheckBox x:Name="SearchTitleCheck" Content="搜索使用标题" Margin="0,0,20,10"/>
+                                    <CheckBox x:Name="SearchArtistCheck" Content="搜索使用艺术家" Margin="0,0,20,10"/>
+                                    <CheckBox x:Name="SearchAlbumCheck" Content="搜索使用专辑" Margin="0,0,20,10"/>
+                                </WrapPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="搜索结果数量" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="SearchLimitBox" Width="160" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="并发匹配任务数（1–8）" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="AutoMatchThreadsBox" Width="160" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="自动写入字段" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <WrapPanel>
+                                    <CheckBox x:Name="MatchTitleCheck" Content="标题" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchArtistCheck" Content="艺术家" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchAlbumCheck" Content="专辑" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchYearCheck" Content="年份" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchTrackCheck" Content="音轨号" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchDiscCheck" Content="碟号" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchCoverCheck" Content="封面" Width="130" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="MatchLyricsCheck" Content="歌词" Width="130" Margin="0,0,0,10"/>
+                                </WrapPanel>
+                                <CheckBox x:Name="OverwriteExistingCheck" Content="覆盖已有非空标签（关闭时只补缺）" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="LyricsTab" Header="歌词与 LRC">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="歌词下载与组合" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <CheckBox x:Name="DownloadTranslationCheck" Content="下载翻译歌词" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="DontDownloadOriginalCheck" Content="不保留原文歌词" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="歌词格式" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="LyricFormatCombo">
+                                            <ComboBoxItem Content="仅原文" Tag="0"/>
+                                            <ComboBoxItem Content="原文与译文合并" Tag="1"/>
+                                            <ComboBoxItem Content="仅译文" Tag="2"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                        <TextBlock Text="原文 / 译文连接符" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="LyricConnectorBox" ToolTip="使用 \n 表示换行"/>
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel Margin="0,14,0,0">
+                                    <CheckBox x:Name="ReformatTimestampsCheck" Content="规范化时间戳" Margin="0,0,20,10"/>
+                                    <CheckBox x:Name="RemoveTimestampsCheck" Content="移除时间戳" Margin="0,0,20,10"/>
+                                    <CheckBox x:Name="RemoveBlankLinesCheck" Content="移除空行" Margin="0,0,20,10"/>
+                                    <CheckBox x:Name="RemoveHeaderTagsCheck" Content="移除头部信息" Margin="0,0,20,10"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <TextBlock Text="LRC 文件" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <TextBlock Text="文件编码" Style="{StaticResource OptionLabel}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="LrcEncodingCombo" Width="250" HorizontalAlignment="Left">
+                                    <ComboBoxItem Content="UTF-8" Tag="UTF-8"/>
+                                    <ComboBoxItem Content="UTF-8 BOM" Tag="UTF-8 BOM"/>
+                                    <ComboBoxItem Content="GBK" Tag="GBK"/>
+                                    <ComboBoxItem Content="UTF-16 LE" Tag="Unicode"/>
+                                </ComboBox>
+                                <TextBlock Text="独立 LRC 保存目录（留空则与音频同目录）" Style="{StaticResource OptionLabel}" Margin="0,14,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SaveLrcDirectoryBox" Margin="0,0,8,0"/>
+                                    <Button Grid.Column="1" Content="浏览…" Style="{StaticResource SecondaryButton}" Click="BrowseLrcDirectory_Click"/>
+                                </Grid>
+                                <CheckBox x:Name="SaveLrcWithTagsCheck" Content="保存音频标签时同时生成同名 LRC 文件" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="恢复默认" Style="{StaticResource SecondaryButton}" Padding="20,8" Click="Defaults_Click"/>
+            <Button Content="取消" Style="{StaticResource SecondaryButton}" Padding="24,8" Margin="10,0,0,0" Click="Cancel_Click"/>
+            <Button Content="确定" Style="{StaticResource PrimaryButton}" Padding="28,8" Margin="10,0,0,0" Click="OK_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,68 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Kou Music"
+           Manufacturer="Kou Shigehiro"
+           Version="1.4.0"
+           UpgradeCode="D6F04F4A-841D-4D4A-9153-A62713B43D68"
+           Scope="perUser"
+           Compressed="yes">
+    <SummaryInformation Description="Kou Music - NetEase Cloud Music downloader and NCM decoder"
+                          Manufacturer="Kou Shigehiro" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Kou Music is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\KouMusic\Assets\KouMusic.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPAUTHOR" Value="Kou Shigehiro" />
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDirectory" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Kou Music" />
+      </Directory>
+    </StandardDirectory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="KouMusicApplication" Guid="A15337A3-E93C-4F61-A50F-0C49AAED3669" Bitness="always64">
+        <File Id="KouMusicExecutable" Source="$(var.PublishDir)\KouMusic.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut"
+                    Directory="ProgramMenuFolder"
+                    Name="Kou Music"
+                    Description="Download music and decode NCM audio"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon"
+                    Advertise="no" />
+          <Shortcut Id="DesktopShortcut"
+                    Directory="DesktopFolder"
+                    Name="Kou Music"
+                    Description="Kou Music by Kou Shigehiro"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon"
+                    Advertise="no" />
+        </File>
+        <RegistryValue Root="HKCU"
+                       Key="Software\Kou Shigehiro\Kou Music"
+                       Name="Version"
+                       Type="string"
+                       Value="1.4.0" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Directory Id="ToolsFolder" Name="Tools" />
+    </DirectoryRef>
+    <DirectoryRef Id="ToolsFolder">
+      <Component Id="FFmpegTools" Guid="B46A77D1-9DCD-4A12-A6FB-CFA06A734EBB" Bitness="always64">
+        <File Id="FFmpegExecutable" Source="$(var.PublishDir)\Tools\ffmpeg.exe" KeyPath="yes" />
+        <File Id="FFmpegLicense" Source="$(var.PublishDir)\Tools\ffmpeg-license.txt" />
+        <File Id="FFmpegNotice" Source="$(var.PublishDir)\Tools\ffmpeg-notice.txt" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="Kou Music" Description="Kou Music application" Level="1">
+      <ComponentRef Id="KouMusicApplication" />
+      <ComponentRef Id="FFmpegTools" />
+    </Feature>
+  </Package>
+</Wix>

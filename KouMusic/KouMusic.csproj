@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Version>1.4.0</Version>
+    <Authors>Kou Shigehiro</Authors>
+    <Company>Kou Shigehiro</Company>
+    <Product>Kou Music</Product>
+    <Description>网易云音乐多线程下载、NCM 无损解密与 MusicTag 标签编辑工具</Description>
+    <Copyright>Copyright © 2026 Kou Shigehiro</Copyright>
+    <ApplicationIcon>Assets\KouMusic.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KouMusic.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Tools\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+</Project>

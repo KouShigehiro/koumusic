@@ -1,0 +1,235 @@
+<Window x:Class="KouMusic.TagEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KouMusic"
+        Title="Kou Music 标签编辑器" Width="1200" Height="760" MinWidth="860" MinHeight="540"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="CanResize"
+        Background="#1E1E1E" AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop"
+        KeyDown="Window_KeyDown">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <Grid Background="#181818" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                <Border Width="25" Height="25" CornerRadius="7" Background="#FA586A">
+                    <TextBlock Text="K" FontFamily="Segoe UI" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="标签编辑器" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                <TextBlock Text="MUSICTAG WORKSPACE" FontFamily="Segoe UI" FontSize="10" Foreground="#69696E" VerticalAlignment="Center" Margin="14,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Content="&#xE921;" Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="最小化"/>
+                <Button Content="&#xE922;" Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="最大化 / 还原"/>
+                <Button Content="&#xE8BB;" Style="{StaticResource TitleBarButton}" Click="Close_Click" ToolTip="关闭"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#222222" BorderBrush="#353535" BorderThickness="0,1,0,1" Padding="16,10">
+            <WrapPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="AddFilesButton" Style="{StaticResource PrimaryButton}" Padding="16,8" Click="AddFiles_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0"/><TextBlock Text="添加文件"/></StackPanel>
+                    </Button>
+                    <Button Content="添加文件夹" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="8,0,0,0" Click="AddFolder_Click"/>
+                    <Button x:Name="SaveButton" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="18,0,0,0" Click="SaveSelected_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0"/><TextBlock Text="保存选中"/></StackPanel>
+                    </Button>
+                    <Button Content="全部保存" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="8,0,0,0" Click="SaveAll_Click"/>
+                    <Button x:Name="UndoButton" Content="撤销" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="8,0,0,0" Click="Undo_Click"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="12,0,0,0">
+                    <Button x:Name="AutoMatchButton" Style="{StaticResource SecondaryButton}" Padding="14,8" Click="AutoMatch_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Margin="0,0,7,0"/><TextBlock Text="自动匹配"/></StackPanel>
+                    </Button>
+                    <Button Content="下载歌词" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="8,0,0,0" Click="DownloadLyrics_Click"/>
+                    <Button x:Name="OptionsButton" Content="选项" Style="{StaticResource SecondaryButton}" Padding="14,8" Margin="8,0,0,0" Click="Options_Click"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="410" MinWidth="360"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="#202020" BorderBrush="#353535" BorderThickness="0,0,1,0">
+                <Grid Margin="18,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <StackPanel>
+                            <TextBlock Text="标签信息" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="SelectionSummary" Text="请添加音频文件" Foreground="#8E8E93" FontSize="11" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="多选时勾选字段，再点击“应用到选中”" Foreground="#77777C" FontSize="10" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer Grid.Row="1" Margin="0,12,0,8" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="164"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Width="154" Height="154" Background="#292929" BorderBrush="#464648" BorderThickness="1" CornerRadius="10" HorizontalAlignment="Left" AllowDrop="True" DragOver="Cover_DragOver" Drop="Cover_Drop">
+                                    <Grid>
+                                        <Image x:Name="CoverImage" Stretch="Uniform"/>
+                                        <TextBlock x:Name="CoverPlaceholder" Text="&#xE91B;" FontFamily="Segoe MDL2 Assets" FontSize="42" Foreground="#5F5F64" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                                    <CheckBox x:Name="SelectCover" Content="封面" Margin="0,0,0,12"/>
+                                    <Button Content="更换封面…" Style="{StaticResource SmallButton}" Click="ChangeCover_Click"/>
+                                    <Button Content="移除封面" Style="{StaticResource SmallButton}" Margin="0,7,0,0" Click="RemoveCover_Click"/>
+                                    <TextBlock Text="支持 JPG / PNG，也可拖入图片" TextWrapping="Wrap" Foreground="#77777C" FontSize="10" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <Separator Background="#3A3A3C" Margin="0,16,0,12"/>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectTitle" Content="标题" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TitleBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectArtist" Content="艺术家" VerticalAlignment="Center"/>
+                                <TextBox x:Name="ArtistBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectAlbum" Content="专辑" VerticalAlignment="Center"/>
+                                <TextBox x:Name="AlbumBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectAlbumArtist" Content="专辑艺术家" VerticalAlignment="Center" FontSize="11"/>
+                                <TextBox x:Name="AlbumArtistBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectComposer" Content="作曲家" VerticalAlignment="Center"/>
+                                <TextBox x:Name="ComposerBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectLyricist" Content="作词家" VerticalAlignment="Center"/>
+                                <TextBox x:Name="LyricistBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectGenre" Content="流派" VerticalAlignment="Center"/>
+                                <TextBox x:Name="GenreBox" Grid.Column="1"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectYear" Content="年份" VerticalAlignment="Center"/>
+                                <TextBox x:Name="YearBox" Grid.Column="1" MaxLength="4"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectTrack" Content="音轨" VerticalAlignment="Center"/>
+                                <Grid Grid.Column="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TrackBox" ToolTip="音轨号"/>
+                                    <TextBlock Grid.Column="1" Text="/" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#85858B"/>
+                                    <TextBox x:Name="TrackCountBox" Grid.Column="2" ToolTip="音轨总数"/>
+                                </Grid>
+                                <CheckBox x:Name="SelectDisc" Grid.Column="3" Content="碟号" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="碟号 / 总数" Foreground="#A1A1A6" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBox x:Name="DiscBox" Grid.Column="1" ToolTip="碟号"/>
+                                <TextBox x:Name="DiscCountBox" Grid.Column="3" ToolTip="碟片总数"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectComment" Content="注释" VerticalAlignment="Top" Margin="0,9,0,0"/>
+                                <TextBox x:Name="CommentBox" Grid.Column="1" Height="60" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <CheckBox x:Name="SelectLyrics" Content="歌词" VerticalAlignment="Top" Margin="0,9,0,0"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBox x:Name="LyricsBox" Height="170" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                        <Button Content="导入 LRC" Style="{StaticResource SmallButton}" Padding="10,5" Click="ImportLyrics_Click"/>
+                                        <Button Content="导出 LRC" Style="{StaticResource SmallButton}" Padding="10,5" Margin="6,0,0,0" Click="ExportLyrics_Click"/>
+                                        <Button Content="清空" Style="{StaticResource SmallButton}" Padding="10,5" Margin="6,0,0,0" Click="ClearLyrics_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Button Grid.Row="2" x:Name="ApplyButton" Content="应用勾选字段到选中项" Style="{StaticResource PrimaryButton}" Padding="18,9" Click="ApplySelection_Click"/>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#1E1E1E"/>
+
+            <Grid Grid.Column="2" Margin="18,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel LastChildFill="False">
+                    <StackPanel>
+                        <TextBlock Text="音频文件" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="FileSummary" Text="支持 FLAC、MP3、M4A、OGG、OPUS、WAV、AIFF、WMA、APE、WV" Foreground="#8E8E93" FontSize="11" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Top">
+                        <Button Content="打开目录" Style="{StaticResource SmallButton}" Click="OpenDirectory_Click"/>
+                        <Button Content="移除选中" Style="{StaticResource SmallButton}" Margin="7,0,0,0" Click="RemoveSelected_Click"/>
+                        <Button Content="清空列表" Style="{StaticResource SmallButton}" Margin="7,0,0,0" Click="ClearFiles_Click"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Grid.Row="1" Background="#302B20" CornerRadius="7" Padding="11,8" Margin="0,12,0,10">
+                    <TextBlock Text="操作：拖入文件或文件夹 → 点击列表选择（Ctrl / Shift 可多选）→ 编辑并勾选字段 → 应用 → 保存。Ctrl+Z 可撤销内存中的标签修改。" Foreground="#D3BE8D" FontSize="11" TextWrapping="Wrap"/>
+                </Border>
+                <Border Grid.Row="2" Background="#242424" BorderBrush="#38383A" BorderThickness="1" CornerRadius="10" Padding="5">
+                    <Grid>
+                        <ListView x:Name="AudioList" Background="Transparent" BorderThickness="0" SelectionMode="Extended" SelectionChanged="AudioList_SelectionChanged">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="标题" Width="190" DisplayMemberBinding="{Binding Title}"/>
+                                    <GridViewColumn Header="艺术家" Width="140" DisplayMemberBinding="{Binding Artist}"/>
+                                    <GridViewColumn Header="专辑" Width="150" DisplayMemberBinding="{Binding Album}"/>
+                                    <GridViewColumn Header="年份" Width="58" DisplayMemberBinding="{Binding Year}"/>
+                                    <GridViewColumn Header="音轨" Width="52" DisplayMemberBinding="{Binding Track}"/>
+                                    <GridViewColumn Header="时长" Width="60" DisplayMemberBinding="{Binding DurationText}"/>
+                                    <GridViewColumn Header="音质" Width="105" DisplayMemberBinding="{Binding SampleRateText}"/>
+                                    <GridViewColumn Header="文件名" Width="220" DisplayMemberBinding="{Binding FileName}"/>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                        <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="44" Foreground="#55555A" HorizontalAlignment="Center"/>
+                            <TextBlock Text="拖入音频文件，开始整理音乐标签" Foreground="#85858B" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                    <ProgressBar x:Name="WorkProgress" Maximum="100" Height="5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TechnicalInfo" Foreground="#77777C" FontSize="10" HorizontalAlignment="Right" Margin="0,14,0,0"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="3" Background="#181818" BorderBrush="#2B2B2B" BorderThickness="0,1,0,0">
+            <Grid Margin="12,0">
+                <TextBlock x:Name="StatusText" Text="就绪" Foreground="#85858B" FontSize="10" VerticalAlignment="Center"/>
+                <TextBlock Text="Kou Music · Kou Shigehiro" Foreground="#55555A" FontFamily="Segoe UI" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

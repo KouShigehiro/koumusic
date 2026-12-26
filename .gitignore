@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+dist/
+artifacts/
+*.user
+*.suo
+*.pdb
+*.nupkg
+*.binlog
+
+# 第三方二进制（FFmpeg，随安装包分发，不入库）
+**/ffmpeg.exe
+**/*.msi
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

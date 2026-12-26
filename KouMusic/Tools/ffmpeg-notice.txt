@@ -1,0 +1,9 @@
+FFmpeg 9.1 essentials build (www.gyan.dev)
+Included as an unmodified external executable for optional audio format conversion.
+
+FFmpeg project: https://ffmpeg.org/
+Source code: https://github.com/FFmpeg/FFmpeg/tree/n9.1
+Build information and build scripts: https://www.gyan.dev/ffmpeg/builds/
+
+This build is configured with --enable-gpl and is distributed under the
+GNU General Public License version 3. See ffmpeg-license.txt for the full license.
